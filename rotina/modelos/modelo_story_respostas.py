@@ -1,6 +1,6 @@
 import importlib.util, sys
-spec = importlib.util.spec_from_file_location("m", "/home/claude/rm1/make.py")
-src = open("/home/claude/rm1/make.py").read().split("# background")[0]
+spec = importlib.util.spec_from_file_location("m", "rotina/modelos/modelo_post_adivinhe.py")
+src = open("rotina/modelos/modelo_post_adivinhe.py").read().split("# background")[0]
 exec(src)
 W, H = 1080, 1920
 img = Image.new("RGB", (W, H), (12, 11, 10))
@@ -35,5 +35,5 @@ for i, (emo, song, artist) in enumerate(items, 1):
 d.text((W / 2, 1560), "Quantas você acertou?", font=font("Bold", 58), fill=WHITE, anchor="mm")
 d.text((W / 2, 1640), "Me conta aqui no Direct!", font=font("Medium", 44), fill=GOLD, anchor="mm")
 d.text((W / 2, 1780), "@rotina.musical", font=font("Bold", 36), fill=GOLD, anchor="mm")
-img.convert("RGB").save("/home/claude/rm1/story-respostas.jpg", "JPEG", quality=92)
+img.convert("RGB").save("./story-respostas.jpg", "JPEG", quality=92)
 print("ok")

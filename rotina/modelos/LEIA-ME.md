@@ -1,0 +1,9 @@
+# Modelos visuais da @rotina.musical
+
+Identidade: fundo preto quente com degradê e brilho dourado; dourado #E2B248, branco #F5F2EB, cinza #A5A096; fonte Poppins (Bold/Medium/Regular); barras de equalizador douradas como enfeite; "@rotina.musical" em dourado no rodapé.
+Emojis: Noto Color Emoji (tamanho 109, embedded_color=True), redimensionados.
+
+- modelo_post_adivinhe.py: post 1080x1350 "Adivinhe a música" com 4 itens numerados.
+- modelo_story_respostas.py: story 1080x1920 com as respostas.
+
+Use estes arquivos como base de estilo para qualquer post novo (carrossel 1080x1350 por slide, story 1080x1920).

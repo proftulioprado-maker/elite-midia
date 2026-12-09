@@ -76,5 +76,5 @@ for num, emo in items:
 
 d.text((W / 2, 1220), "Comenta seus palpites! Quem acerta as 4?", font=font("SemiBold", 40) if False else font("Medium", 40), fill=WHITE, anchor="mm")
 d.text((W / 2, 1285), "@rotina.musical", font=font("Bold", 34), fill=GOLD, anchor="mm")
-img.convert("RGB").save("/home/claude/rm1/post.jpg", "JPEG", quality=92)
+img.convert("RGB").save("./post.jpg", "JPEG", quality=92)
 print("ok")
