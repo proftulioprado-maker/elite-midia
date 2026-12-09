@@ -7,3 +7,5 @@ Emojis: Noto Color Emoji (tamanho 109, embedded_color=True), redimensionados.
 - modelo_story_respostas.py: story 1080x1920 com as respostas.
 
 Use estes arquivos como base de estilo para qualquer post novo (carrossel 1080x1350 por slide, story 1080x1920).
+
+- modelo_reel_acerta_5s.py "TÍTULO" "ARTISTA": Reel 1080x1920 de 11s, sem música (áudio mudo), formato "Acerta em 5 segundos?" com contagem 5..1 e revelação aos 6s. O dono adiciona a música pelo app do Instagram.
