@@ -11,7 +11,7 @@ DARK = (20, 18, 15)
 import sys
 SONG = sys.argv[1] if len(sys.argv) > 1 else "Evidências"
 ARTIST = sys.argv[2] if len(sys.argv) > 2 else "Chitãozinho & Xororó"
-OUT = "./saida_reel/frames"
+OUT = sys.argv[3] + "/frames" if len(sys.argv) > 3 else "./saida_reel/frames"
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -83,7 +83,10 @@ for f in range(FPS * DUR):
         img = Image.alpha_composite(img, ov)
         d = ImageDraw.Draw(img)
         d.text((W / 2, y - 90), "É...", font=font("Medium", 52), fill=GRAY + (int(255 * a),), anchor="mm")
-        d.text((W / 2, y + 10), SONG, font=font("Bold", 104), fill=GOLD + (int(255 * a),), anchor="mm")
+        ts = 104
+        while d.textlength(SONG, font=font("Bold", ts)) > 860 and ts > 50:
+            ts -= 4
+        d.text((W / 2, y + 10), SONG, font=font("Bold", ts), fill=GOLD + (int(255 * a),), anchor="mm")
         d.text((W / 2, y + 115), ARTIST, font=font("Medium", 52), fill=WHITE + (int(255 * a),), anchor="mm")
         if t > 7.5:
             b = ease((t - 7.5) / 0.5)
@@ -94,5 +97,5 @@ for f in range(FPS * DUR):
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{OUT}/f%04d.jpg",
                 "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-movflags", "+faststart", "./saida_reel/reel.mp4"], check=True)
+                "-c:a", "aac", "-movflags", "+faststart", (sys.argv[3] if len(sys.argv) > 3 else "./saida_reel") + "/reel.mp4"], check=True)
 print("ok")
