@@ -139,8 +139,9 @@
     "legenda": "Só 2 emojis e um clássico escondido. Acerta antes do 0?\nComenta sua resposta ANTES de ver o final e salva pra desafiar os amigos 🎶\n#rotinamusical #adivinheamusica #quizmusical #desafiomusical #musica",
     "publico": "trial",
     "hora": 17,
-    "status": "publicando",
-    "media_id": null
+    "status": "falhou",
+    "media_id": null,
+    "erro": "Instagram container status ERROR: URL do vídeo montada sem a pasta rotina/2026-12-10/reels/ (arquivo não encontrado na raiz). Nada foi publicado; pode voltar para \"pendente\"."
   },
   {
     "n": 12,
