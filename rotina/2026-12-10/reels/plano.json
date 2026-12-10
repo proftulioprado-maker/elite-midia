@@ -166,8 +166,9 @@
     "legenda": "Olha os emojis e me diz: qual é a música?\nComenta sua resposta ANTES de ver o final e salva pra desafiar os amigos 🎶\n#rotinamusical #adivinheamusica #quizmusical #desafiomusical #musica",
     "publico": "trial",
     "hora": 18,
-    "status": "publicando",
-    "media_id": null
+    "status": "falhou",
+    "media_id": null,
+    "erro": "Instagram container status ERROR ao processar o vídeo (URL pública correta com a pasta rotina/2026-12-10/reels/). Nada foi publicado; não repetido."
   },
   {
     "n": 14,
