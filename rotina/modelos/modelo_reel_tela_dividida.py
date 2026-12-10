@@ -16,7 +16,9 @@ Uso:
 - A foto e o vídeo são fornecidos pelo dono (material que ele tem direito de usar).
   O script não busca imagens nem vídeos na internet.
 - --inicio/--duracao cortam o trecho do vídeo (padrão: do 0 até o fim, máx. 90 s).
-- --foco escolhe que parte do vídeo horizontal aparece (0 esquerda, 0.5 centro, 1 direita).
+- --foco escolhe que parte do vídeo horizontal aparece (0 esquerda, 0.5 centro, 1 direita);
+  aceita trechos: "0.95,0.5@26" = 0.95 no começo e 0.5 a partir de 26 s do Reel.
+- --foco-foto escolhe o recorte vertical da foto (0 topo, 0.5 centro, 1 base).
 - No --gancho, use "|" para forçar a quebra de linha.
 - --mudo tira o áudio do vídeo: útil para acrescentar a música pela biblioteca
   do Instagram no app, que é licenciada e evita o Reel ser silenciado.
@@ -85,6 +87,21 @@ def marca(caminho):
     im.save(caminho)
 
 
+def expr_foco(foco):
+    """Expressão de recorte horizontal: "0.5" ou por trechos "0.95,0.5@26"
+    (0.95 do início e 0.5 a partir de 26 s do Reel)."""
+    vals = []
+    for p in str(foco).split(","):
+        if p.strip():
+            v, _, t = p.strip().partition("@")
+            vals.append((float(t) if t else 0.0, float(v)))
+    vals.sort()
+    expr = f"(iw-ow)*{vals[-1][1]}"
+    for i in range(len(vals) - 2, -1, -1):
+        expr = f"if(lt(t\\,{vals[i + 1][0]})\\,(iw-ow)*{vals[i][1]}\\,{expr})"
+    return f"'{expr}'"
+
+
 def duracao_video(v):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", v],
                          capture_output=True, text=True, check=True).stdout
@@ -106,7 +123,8 @@ def main():
     ap.add_argument("--inicio", type=float, default=0.0)
     ap.add_argument("--duracao", type=float, default=None)
     ap.add_argument("--mudo", action="store_true")
-    ap.add_argument("--foco", type=float, default=0.5, help="0 = esquerda, 0.5 = centro, 1 = direita (recorte horizontal do vídeo)")
+    ap.add_argument("--foco-foto", type=float, default=0.5, help="recorte vertical da foto: 0 = topo, 0.5 = centro, 1 = base (use perto de 0 em fotos verticais para não cortar o rosto)")
+    ap.add_argument("--foco", default="0.5", help="0 = esquerda, 0.5 = centro, 1 = direita (recorte horizontal do vídeo)")
     a = ap.parse_args()
 
     total = duracao_video(a.video) - a.inicio
@@ -118,8 +136,8 @@ def main():
 
     filtro = (
         f"color=c=black:s={W}x{H}:r=30:d={dur}[bg];"
-        f"[0:v]scale={W}:{ALTURA_FOTO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_FOTO},setsar=1[foto];"
-        f"[1:v]scale={W}:{ALTURA_VIDEO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_VIDEO}:(iw-{W})*{a.foco}:0,"
+        f"[0:v]scale={W}:{ALTURA_FOTO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_FOTO}:(iw-{W})/2:(ih-{ALTURA_FOTO})*{a.foco_foto},setsar=1[foto];"
+        f"[1:v]scale={W}:{ALTURA_VIDEO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_VIDEO}:{expr_foco(a.foco)}:0,"
         f"setsar=1,fps=30[vid];"
         f"[vid][3:v]overlay=0:0[vidm];"
         f"[bg][foto]overlay=0:0[a];"
