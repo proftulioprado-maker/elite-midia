@@ -16,6 +16,8 @@ Uso:
 - A foto e o vídeo são fornecidos pelo dono (material que ele tem direito de usar).
   O script não busca imagens nem vídeos na internet.
 - --inicio/--duracao cortam o trecho do vídeo (padrão: do 0 até o fim, máx. 90 s).
+- --foco escolhe que parte do vídeo horizontal aparece (0 esquerda, 0.5 centro, 1 direita).
+- No --gancho, use "|" para forçar a quebra de linha.
 - --mudo tira o áudio do vídeo: útil para acrescentar a música pela biblioteca
   do Instagram no app, que é licenciada e evita o Reel ser silenciado.
 """
@@ -58,7 +60,7 @@ def faixa(texto, caminho):
     for max_linhas in (2, 3):
         for tam in range(64, 34, -2):
             f = font("Bold", tam)
-            lines = wrap(d, texto, f, W - 120)
+            lines = [l for parte in texto.split("|") for l in wrap(d, parte.strip(), f, W - 120)]
             alt = len(lines) * int(tam * 1.22)
             if len(lines) <= max_linhas and alt <= ALTURA_FAIXA - 40 and all(d.textlength(l, font=f) <= W - 120 for l in lines):
                 escolha = (tam, f, lines, alt)
@@ -104,6 +106,7 @@ def main():
     ap.add_argument("--inicio", type=float, default=0.0)
     ap.add_argument("--duracao", type=float, default=None)
     ap.add_argument("--mudo", action="store_true")
+    ap.add_argument("--foco", type=float, default=0.5, help="0 = esquerda, 0.5 = centro, 1 = direita (recorte horizontal do vídeo)")
     a = ap.parse_args()
 
     total = duracao_video(a.video) - a.inicio
@@ -116,7 +119,7 @@ def main():
     filtro = (
         f"color=c=black:s={W}x{H}:r=30:d={dur}[bg];"
         f"[0:v]scale={W}:{ALTURA_FOTO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_FOTO},setsar=1[foto];"
-        f"[1:v]scale={W}:{ALTURA_VIDEO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_VIDEO},"
+        f"[1:v]scale={W}:{ALTURA_VIDEO}:force_original_aspect_ratio=increase,crop={W}:{ALTURA_VIDEO}:(iw-{W})*{a.foco}:0,"
         f"setsar=1,fps=30[vid];"
         f"[vid][3:v]overlay=0:0[vidm];"
         f"[bg][foto]overlay=0:0[a];"
