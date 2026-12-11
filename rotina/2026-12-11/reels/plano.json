@@ -100,8 +100,9 @@
     "legenda": "Teste rápido de ouvido… digo, de olho! Qual é a música?\nComenta sua resposta ANTES de ver o final e salva pra desafiar os amigos 🎶\n#rotinamusical #adivinheamusica #quizmusical #desafiomusical #musica",
     "publico": "trial",
     "hora": 14,
-    "status": "publicando",
-    "media_id": null
+    "status": "falhou",
+    "media_id": null,
+    "erro": "Instagram container status ERROR: video_url usado na rodada das 14h apontava para a raiz do repo (https://raw.githubusercontent.com/proftulioprado-maker/elite-midia/main/reel-08-emojis-leaozinho.mp4), mas o arquivo está em rotina/2026-12-11/reels/ — URL inexistente (404)."
   },
   {
     "n": 9,
