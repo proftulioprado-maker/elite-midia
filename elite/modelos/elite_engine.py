@@ -16,7 +16,10 @@ Specs (texto em português; "destaque" sai em laranja):
   {"formato": "imagem", "tag": "DICA DO DIA", "destaque": "1 frase", "titulo": "...", "texto": "...", "dica": "..."}
   {"formato": "reel", "gancho": "Texto do gancho", "destaque": "parte em laranja",
    "cenas": [{"titulo": "...", "texto": "..."}, ...],   # 3 a 6 cenas
-   "fechamento": "Salva pra não esquecer", "seed": 7}
+   "fechamento": "Salva pra não esquecer", "seed": 7, "trilha": "opcional: nome do arquivo em elite/trilhas/"}
+
+Trilha do reel: trecho de uma das músicas próprias do dono em elite/trilhas/ (feitas no Suno), escolhida pela
+seed ou por "trilha". Só se a pasta estiver vazia usa a trilha sintetizada.
 
 O CTA "Siga @agenciaelitedigitalpro para aprender mais" é colocado automaticamente no fim de todo formato.
 """
@@ -330,9 +333,9 @@ def make_reel(spec, out):
             k += 1
         t0 += dur
     wav = os.path.join(tmp, "trilha.wav")
-    pcm = music(k / FPS, spec.get("seed", 1))
+    pcm, ch = track_audio(k / FPS, spec.get("seed", 1), spec.get("trilha"))
     with wave.open(wav, "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(ch)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
@@ -405,6 +408,47 @@ def music(dur, seed):
     mix[-fo:] *= np.linspace(1, 0, fo)
     mix = mix / (np.max(np.abs(mix)) + 1e-9) * 0.7
     return (mix * 32767).astype(np.int16)
+
+
+TRILHAS = os.path.join(ROOT, "elite", "trilhas")
+
+
+def track_audio(dur, seed, nome=None):
+    """Trecho de uma das músicas próprias do dono em elite/trilhas/ (criadas no Suno).
+    Escolhe a faixa pelo nome (spec "trilha") ou pela seed, e o trecho mais animado que caiba no vídeo.
+    Sem faixas na pasta, usa a trilha sintetizada."""
+    exts = (".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac")
+    files = sorted(f for f in os.listdir(TRILHAS) if f.lower().endswith(exts)) if os.path.isdir(TRILHAS) else []
+    if not files:
+        return music(dur, seed), 1
+    r = random.Random(seed)
+    f = nome if nome in files else r.choice(files)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(TRILHAS, f), "-f", "s16le", "-ac", "2",
+                          "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.int16).reshape(-1, 2).astype(np.float64) / 32768
+    need = int(dur * SR)
+    if len(a) <= need + SR:
+        reps = need // max(1, len(a)) + 2
+        a = np.tile(a, (reps, 1))
+        start = 0
+    else:
+        sec = len(a) // SR
+        rms = np.array([np.sqrt(np.mean(a[i * SR:(i + 1) * SR] ** 2)) for i in range(sec)])
+        win = max(1, int(dur))
+        lo = min(int(sec * 0.12), max(0, sec - win - 1))
+        hi = max(lo + 1, sec - win - 1)
+        cands = [(np.mean(rms[i:i + win]), i) for i in range(lo, hi)]
+        cands.sort(reverse=True)
+        top = cands[:max(1, len(cands) // 4)]
+        start = r.choice(top)[1] * SR
+    seg = a[start:start + need].copy()
+    fi, fo = int(0.25 * SR), int(1.5 * SR)
+    seg[:fi] *= np.linspace(0, 1, fi)[:, None]
+    seg[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    rms = np.sqrt(np.mean(seg ** 2)) + 1e-9
+    seg = seg * min(0.16 / rms, 0.95 / (np.max(np.abs(seg)) + 1e-9))
+    print(f"trilha: {f} a partir de {start // SR}s")
+    return (np.clip(seg, -1, 1) * 32767).astype(np.int16).reshape(-1), 2
 
 
 def main():
